@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PresenceDetection — D4 Floor 1 Progress</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-canvas" aria-hidden="true"></div>
+
+  <!-- Minimal Apple Top Bar -->
+  <header class="top-bar glass">
+    <div class="brand-group">
+      <span class="brand-dot"></span>
+      <span class="brand-title">PresenceDetection · D4 Floor 1</span>
+    </div>
+    <div class="top-controls">
+      <span class="slide-counter num" id="slideCounter">1 / 7</span>
+      <button class="icon-btn" id="btnOverview" title="ภาพรวมสไลด์ (G)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>ภาพรวม</span>
+      </button>
+      <button class="icon-btn" id="btnTheme" title="สลับ Light / Dark Glass (T)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="themeLabel">Dark</span>
+      </button>
+      <button class="icon-btn" id="btnFullscreen" title="เต็มจอ (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="deck-stage">
+
+    <!-- ==================== SLIDE 1: OVERVIEW ==================== -->
+    <section class="slide glass active">
+      <div class="hero-layout">
+        <div>
+          <div class="badge-row">
+            <span class="pill pill-blue"><span class="pill-dot"></span>กล้องจริง อาคาร D4 ชั้น 1</span>
+            <span class="pill pill-neutral">14–15 ธ.ค. 2026 · 408 เหตุการณ์</span>
+            <span class="pill pill-amber">T5–T8: Draft GT (รอตรวจ)</span>
+          </div>
+
+          <h1 class="hero-title">นับคนขึ้น–ลงบันไดกล้องจริง:<br />ย้ายเส้นนับ ดีกว่าเพิ่มโมเดล</h1>
+          <p class="hero-sub">เปลี่ยนแค่ตำแหน่งเส้นจากตีนบันไดสู่พื้นโล่ง · ใช้โมเดลเดิมเบาๆ (55 fps)</p>
+
+          <div class="kpi-grid-3">
+            <div class="kpi-box glass-subtle">
+              <div class="kpi-val green num">0.957</div>
+              <div class="kpi-lbl">F1 ยืนยัน T5–T8</div>
+              <div class="kpi-lbl num" style="opacity:0.7;">95% CI 0.92–0.99</div>
+            </div>
+            <div class="kpi-box glass-subtle">
+              <div class="kpi-val blue num">111 / 120</div>
+              <div class="kpi-lbl">นับตรง · เกินแค่ 1</div>
+              <div class="kpi-lbl num" style="opacity:0.7;">Prec 99.1% · Rec 92.5%</div>
+            </div>
+            <div class="kpi-box glass-subtle">
+              <div class="kpi-val num">55 fps</div>
+              <div class="kpi-lbl">YOLO26s + OC-SORT</div>
+              <div class="kpi-lbl" style="opacity:0.7;">กล้อง 20 fps · ไม่ใช้ตัวจับหัว</div>
+            </div>
+          </div>
+
+          <div class="journey-bar glass-subtle">
+            <div class="journey-step"><span>E6–E7 เส้นเดิม</span><strong class="num" style="color:var(--accent-red);">0.700</strong></div>
+            <span class="journey-sep">→</span>
+            <div class="journey-step"><span>E7 + ตัวจับหัว</span><strong class="num" style="color:var(--accent-amber);">0.794</strong></div>
+            <span class="journey-sep">→</span>
+            <div class="journey-step"><span>E8 เส้นเฉียง (T1–T4)</span><strong class="num" style="color:var(--accent-blue);">0.944</strong></div>
+            <span class="journey-sep">→</span>
+            <div class="journey-step"><span>ยืนยัน T5–T8</span><strong class="num" style="color:var(--accent-green);">0.957</strong></div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button class="btn-primary" onclick="goSlide(3)">ดูคลิปเทียบ Before / After</button>
+            <button class="btn-ghost" onclick="goSlide(1)">เริ่มไล่ทีละขั้น (E6 → E8)</button>
+            <button class="btn-ghost" onclick="goSlide(6)">สถานะ & แผนต่อ</button>
+          </div>
+        </div>
+
+        <div class="panel glass-strong" style="height:100%; max-height:500px; padding:12px;">
+          <div class="hero-img-wrap" onclick="openLightbox('real_d4/analysis/userline.jpg', 'เส้นตีนบันไดเดิม vs เส้นเฉียงพื้นโล่งที่เจ้าของเสนอ')">
+            <img src="real_d4/analysis/userline.jpg" alt="เส้นนับเดิม vs เส้นเฉียงใหม่" />
+          </div>
+          <div class="video-foot">
+            <span>คลิกภาพเพื่อขยาย · เส้นตีนบันไดเดิม (ติดกำแพง) vs เส้นเฉียงพื้นโล่ง</span>
+            <span class="pill pill-green">ADOPT</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: E6 ==================== -->
+    <section class="slide glass">
+      <div class="slide-head">
+        <h2 class="slide-title">1. E6: ทดสอบระบบเดิมบนคลิปจริง (Dev 08:08)</h2>
+        <div class="badge-row">
+          <span class="pill pill-green"><span class="pill-dot"></span>Verified GT · 46 ครั้ง</span>
+          <span class="pill pill-neutral">YOLO26s 864 + OC-SORT + ours · 58 fps</span>
+        </div>
+      </div>
+
+      <div class="split-video">
+        <div class="video-panel glass-subtle">
+          <div class="video-toolbar">
+            <strong style="font-size:13.5px;">คลิปจริง Dev 08:08 (review_0808.mp4)</strong>
+            <span class="pill pill-blue num">ขึ้น 38 · ลง 8</span>
+          </div>
+          <div class="video-stage">
+            <video controls preload="metadata" playsinline src="real_d4/review_0808.mp4"></video>
+          </div>
+          <div class="video-foot">
+            <span>เส้นแดง = ตีนบันไดเดิม · สังเกตเสากำแพงสีเขียวด้านซ้ายบังคน</span>
+            <span class="num">20 นาที (ตัดช่วงเดิน 3:06)</span>
+          </div>
+        </div>
+
+        <div class="panel fill-even glass-subtle">
+          <div class="panel-title">
+            <span>ผล Baseline</span>
+            <strong class="num" style="color:var(--accent-blue); font-size:17px;">F1 0.86</strong>
+          </div>
+
+          <div class="kpi-grid-3">
+            <div class="kpi-box glass" style="padding:9px 10px;">
+              <div class="kpi-val sm num">36 / 46</div>
+              <div class="kpi-lbl">FP 2 · FN 10</div>
+            </div>
+            <div class="kpi-box glass" style="padding:9px 10px;">
+              <div class="kpi-val sm green num">15 / 15</div>
+              <div class="kpi-lbl">คนเดียว (100%)</div>
+            </div>
+            <div class="kpi-box glass" style="padding:9px 10px;">
+              <div class="kpi-val sm red num">2 / 10</div>
+              <div class="kpi-lbl">≥2 คน (พลาดหมด)</div>
+            </div>
+          </div>
+
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>กฎนับ</th><th class="num">TP/FP/FN</th><th class="num">F1</th></tr></thead>
+              <tbody>
+                <tr><td>ours_h / ours_edge</td><td class="num">37/1/9 · 38/3/8</td><td class="num"><strong>0.88 / 0.87</strong></td></tr>
+                <tr class="hi"><td>ours (Baseline)</td><td class="num">36 / 2 / 10</td><td class="num"><strong>0.86</strong></td></tr>
+                <tr><td>pouw / gatetrace</td><td class="num">34/0/12 · 33/1/13</td><td class="num">0.85 / 0.83</td></tr>
+                <tr><td>line (เส้นเดียว) <span class="pill pill-red" style="padding:1px 6px;font-size:10px;">REJECT</span></td><td class="num" style="color:var(--accent-red);font-weight:700;">42 / 17 / 4</td><td class="num">0.80</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="chip-list">
+            <div class="chip-row"><span>ขาลงนับครบ <strong>8/8</strong> · ขาขึ้นขาด <strong>30/38</strong></span><span class="pill pill-neutral">Prec 0.95 · Rec 0.78</span></div>
+            <div class="chip-row red"><span>พลาดทั้ง <strong>10/10 ครั้ง</strong> เกิดตอนเดินเป็นกลุ่ม + กำแพงบัง</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: E7 VIDEO + 252 CONFIGS ==================== -->
+    <section class="slide glass">
+      <div class="slide-head">
+        <h2 class="slide-title">2. E7: ลอง 252 แบบ + ตัวจับหัว (T1–T4 · 242 ครั้ง)</h2>
+        <div class="badge-row">
+          <span class="pill pill-amber"><span class="pill-dot"></span>T1–T4: Draft GT</span>
+          <span class="pill pill-blue">Dev 0.857 → 0.945</span>
+          <span class="pill pill-red">Test 0.700 → 0.794</span>
+        </div>
+      </div>
+
+      <div class="split-video">
+        <div class="video-panel glass-subtle">
+          <div class="video-toolbar">
+            <div class="segmented" id="e7WinSwitch">
+              <button class="seg-btn active" data-win="T1">T1 เที่ยง</button>
+              <button class="seg-btn" data-win="T2">T2 บ่าย</button>
+              <button class="seg-btn" data-win="T3">T3 เช้า</button>
+              <button class="seg-btn" data-win="T4">T4 เย็นมืด</button>
+            </div>
+            <div class="segmented" id="e7ModeSwitch">
+              <button class="seg-btn active" data-vmode="overlay">Overlay กรอบ</button>
+              <button class="seg-btn" data-vmode="review">เฉลยร่าง</button>
+            </div>
+          </div>
+          <div class="video-stage">
+            <video id="vidE7" controls preload="metadata" playsinline src="real_d4/overlay_T1.mp4"></video>
+          </div>
+          <div class="video-foot">
+            <span id="e7Stat" class="num">T1 เที่ยง · 0.727 → 0.882 (TP 56 · FP 2 · FN 13)</span>
+            <span>เขียว = คน · เหลือง = หัว</span>
+          </div>
+        </div>
+
+        <div class="panel fill-even glass-subtle">
+          <div class="panel-title">
+            <span>ผลบนชุดทดสอบ T1–T4 (4 ช่วง × 20 นาที)</span>
+            <span class="pill pill-neutral">CI +0.048..+0.139</span>
+          </div>
+
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>วิธีที่ล็อกไว้</th><th class="num">F1</th><th class="num">TP/FP/FN</th><th class="num">fps</th></tr></thead>
+              <tbody>
+                <tr><td>ของเดิม (OC-SORT / ours)</td><td class="num">0.700</td><td class="num">133/5/109</td><td class="num">55</td></tr>
+                <tr><td>HybridSORT / ours_h</td><td class="num">0.758</td><td class="num">158/17/84</td><td class="num">55</td></tr>
+                <tr class="hi"><td>+ ตัวจับหัว / Hybrid / ours_h</td><td class="num"><strong>0.794</strong></td><td class="num">171/18/71</td><td class="num">30</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi-box glass" style="padding:7px 8px;"><div class="kpi-lbl">T1</div><div class="kpi-val sm blue num">0.882</div></div>
+            <div class="kpi-box glass" style="padding:7px 8px;"><div class="kpi-lbl">T2</div><div class="kpi-val sm blue num">0.857</div></div>
+            <div class="kpi-box glass" style="padding:7px 8px;"><div class="kpi-lbl">T3</div><div class="kpi-val sm blue num">0.887</div></div>
+            <div class="kpi-box glass" style="padding:7px 8px;"><div class="kpi-lbl" style="color:var(--accent-red);">T4 มืด</div><div class="kpi-val sm red num">0.529</div></div>
+          </div>
+
+          <div class="chip-list">
+            <div class="chip-row red"><span>ยังพลาด <strong>71/242 (29%)</strong> · หลังกำแพงเจอแค่ <strong>12/41 (29%)</strong></span></div>
+            <div class="chip-row amber"><span>ความเร็วตกครึ่ง <strong>55 → 30 fps</strong> · กฎ 1-track ตรงแค่ <strong>72%</strong></span></div>
+            <div class="chip-row"><span>YOLO26m / 1280px / ครอปภาพ ไม่ชนะ 864 เดิม</span><span class="pill pill-red">REJECT</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: E8 ROOT CAUSE + BEFORE/AFTER ==================== -->
+    <section class="slide glass">
+      <div class="slide-head">
+        <h2 class="slide-title">3. E8 จุดเปลี่ยน: ต้นตอ 70% อยู่ที่ตำแหน่งเส้น — เทียบ Before / After</h2>
+        <div class="badge-row">
+          <span class="pill pill-green"><span class="pill-dot"></span>T1–T4: 0.705 → 0.944</span>
+          <span class="pill pill-blue">T4 มืด: 0.437 → 0.954</span>
+        </div>
+      </div>
+
+      <div class="split-video">
+        <div class="video-panel glass-subtle">
+          <div class="video-toolbar">
+            <div class="segmented" id="cmpSwitch">
+              <button class="seg-btn active" data-cmp="T5">เทียบ T5 (คนแน่น · 0.788 → 0.957)</button>
+              <button class="seg-btn" data-cmp="T4">เทียบ T4 (เย็นมืด · 0.437 → 0.954)</button>
+            </div>
+            <span class="pill pill-green">โมเดลเดิม 55 fps</span>
+          </div>
+          <div class="video-stage">
+            <video id="vidCmp" controls preload="metadata" playsinline src="media/compare_before_after_T5.mp4"></video>
+          </div>
+          <div class="video-foot">
+            <span id="cmpStat" class="num">T5 คนแน่น: เส้นเก่า F1 0.788 (พลาด 24) → เส้นเฉียง F1 0.957 (พลาด 6) · โมเดลเดิม 55 fps</span>
+          </div>
+        </div>
+
+        <div class="panel fill-even glass-subtle">
+          <div class="panel-title">
+            <span>ทำไมเดิมพลาด 71 ครั้ง?</span>
+            <span class="pill pill-red num">50 / 71 (70%) เพราะตำแหน่งเส้น</span>
+          </div>
+
+          <div class="kpi-grid-2">
+            <div class="kpi-box glass" style="padding:10px 12px;">
+              <div class="kpi-lbl">เส้นตีนบันไดเดิม (T1–T4)</div>
+              <div class="kpi-val sm red num">F1 0.705</div>
+              <div class="kpi-lbl num">พลาด 108 · คลาด 42/66</div>
+            </div>
+            <div class="kpi-box glass" style="padding:10px 12px; background:var(--accent-green-soft);">
+              <div class="kpi-lbl" style="color:var(--accent-green);font-weight:600;">เส้นเฉียงใหม่ (T1–T4)</div>
+              <div class="kpi-val sm green num">F1 0.944</div>
+              <div class="kpi-lbl num">พลาด 16 · คลาด 6/5</div>
+            </div>
+          </div>
+
+          <div class="chip-list">
+            <div class="chip-row red"><span><strong>Track ขาดตรงขอบกำแพง:</strong> ขาลงเกิดช้า 27 · ขาขึ้นหายก่อน 17</span></div>
+            <div class="chip-row"><span><strong>ปรับแสง CLAHE / Gamma (T4 มืด)</strong> ต่างแค่ ±1 คน</span><span class="pill pill-red">REJECT</span></div>
+            <div class="chip-row green"><span><strong>T4 มืดไม่ปรับแสง แค่ย้ายเส้น:</strong> F1 พุ่ง <strong>0.437 → 0.954</strong></span></div>
+          </div>
+
+          <div class="thumb-row">
+            <div class="thumb" onclick="openLightbox('real_d4/analysis/miss_00.jpg', 'จุดพลาดเดิม: เสาเขียวบังเท้าตรงเส้นตีนบันได')">
+              <img src="real_d4/analysis/miss_00.jpg" alt="miss wall" />
+              <span>เสาบังตรงเส้น (คลิกขยาย)</span>
+            </div>
+            <div class="thumb" onclick="openLightbox('real_d4/analysis/T4_miss_00.jpg', 'T4 มืด: เดิมตรวจพบบนบันไดช้าหลังเลยเส้น')">
+              <img src="real_d4/analysis/T4_miss_00.jpg" alt="T4 miss" />
+              <span>T4 มืดเดิม (คลิกขยาย)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: PLACEMENT + T5-T8 CONFIRM ==================== -->
+    <section class="slide glass">
+      <div class="slide-head">
+        <h2 class="slide-title">4. หลักวางเส้น 72 ตำแหน่ง & ผลยืนยันช่วงใหม่ T5–T8</h2>
+        <div class="badge-row">
+          <span class="pill pill-green"><span class="pill-dot"></span>วิธี B ชนะมีนัยสำคัญ (p = 0.0)</span>
+          <span class="pill pill-amber">T5–T8: Draft GT · 120 ครั้ง</span>
+        </div>
+      </div>
+
+      <div class="split-equal">
+        <!-- Left: Dual-Force Chart + Full 16:9 Placement Map & 3 Rules -->
+        <div class="panel glass-subtle">
+          <div class="panel-title">
+            <span>จุดสมดุลแรงสองด้าน (กวาด 72 เส้น · 288 ครั้ง)</span>
+            <span class="pill pill-red">Auto-line: REJECT (r=0.46)</span>
+          </div>
+
+          <div class="svg-card" id="chartPlacement"></div>
+
+          <div class="map-rules-split">
+            <div class="thumb ratio-16-9" onclick="openLightbox('real_d4/analysis/placement.jpg', 'แผนที่เส้นทางเดินและ 72 ตำแหน่งเส้น (placement.jpg)')">
+              <img src="real_d4/analysis/placement.jpg" alt="แผนที่ 72 เส้น" />
+              <span>แผนที่ 72 เส้น (คลิกขยาย)</span>
+            </div>
+            <div class="chip-list" style="gap:7px;">
+              <div class="chip-row" style="padding:7px 10px;font-size:12.3px;"><span><strong>1. ชนขอบทึบ</strong> ราวบันได–ขาโต๊ะ กันคนอ้อม</span></div>
+              <div class="chip-row" style="padding:7px 10px;font-size:12.3px;"><span><strong>2. พ้นจุดบัง</strong> Track ขาดลด <strong>122 → 41</strong></span></div>
+              <div class="chip-row green" style="padding:7px 10px;font-size:12.3px;"><span><strong>3. หยุดก่อนโถง</strong> กัน FP 44 · ขยับ ±80px เสถียร</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Executive Summary KPI + Unified Method Bars with 95% CI -->
+        <div class="panel glass-subtle">
+          <div class="panel-title">
+            <span>ผลยืนยันช่วงใหม่ T5–T8 (ล็อกวิธีล่วงหน้า)</span>
+            <span class="pill pill-green">Paired Bootstrap 10s</span>
+          </div>
+
+          <div class="kpi-grid-3">
+            <div class="kpi-box glass" style="padding:9px 12px; background:var(--accent-green-soft);">
+              <div class="kpi-val sm green num">0.957</div>
+              <div class="kpi-lbl">F1 วิธี B (CI 0.92–0.99)</div>
+            </div>
+            <div class="kpi-box glass" style="padding:9px 12px;">
+              <div class="kpi-val sm blue num">111 / 120</div>
+              <div class="kpi-lbl">พลาด 9 · เกินแค่ 1</div>
+            </div>
+            <div class="kpi-box glass" style="padding:9px 12px;">
+              <div class="kpi-val sm num">55 fps</div>
+              <div class="kpi-lbl">โมเดลเดิม (ไม่ใช้หัว)</div>
+            </div>
+          </div>
+
+          <div class="method-bars" id="confirmBars"></div>
+
+          <div class="chip-row green" style="padding:9px 12px; font-size:12.5px;">
+            <span><strong>สรุปสถิติ:</strong> B ชนะ A (+0.118..+0.222) และชนะ C (+0.038..+0.113) · D ต่าง B แค่ 2 ครั้ง จึงคงเส้นเจ้าของ</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: E8 VIDEOS + 10 ERRORS ==================== -->
+    <section class="slide glass">
+      <div class="slide-head">
+        <h2 class="slide-title">5. คลิปยืนยัน E8 (T5–T8) & 10 เคสที่ยังผิด</h2>
+        <div class="badge-row">
+          <span class="pill pill-green num">ขึ้น 38/42 · ลง 74/78</span>
+          <span class="pill pill-red num">FN 9 · FP 1</span>
+        </div>
+      </div>
+
+      <div class="split-video">
+        <div class="video-panel glass-subtle">
+          <div class="video-toolbar">
+            <div class="segmented" id="e8WinSwitch">
+              <button class="seg-btn active" data-win="T5">T5 เที่ยง</button>
+              <button class="seg-btn" data-win="T6">T6 เย็น (98.4%)</button>
+              <button class="seg-btn" data-win="T7">T7 มืด</button>
+              <button class="seg-btn" data-win="T8">T8 เช้า (100%)</button>
+            </div>
+            <div class="segmented" id="e8ModeSwitch">
+              <button class="seg-btn active" data-vmode="overlay">Overlay วิธี B</button>
+              <button class="seg-btn" data-vmode="review">เฉลยเต็มจอ</button>
+            </div>
+          </div>
+          <div class="video-stage">
+            <video id="vidE8" controls preload="metadata" playsinline src="media/overlay_E8_T5.mp4"></video>
+          </div>
+          <div class="video-foot">
+            <span id="e8Stat" class="num">T5 (11:53) · ขึ้น 11/15 ลง 41/42 · TP 51 · FP 1 · FN 6 · F1 0.936</span>
+          </div>
+        </div>
+
+        <div class="panel fill-even glass-subtle">
+          <div class="panel-title">
+            <span>ยอดรายช่วง (วิธี B)</span>
+            <span class="pill pill-green">T8 แม่น 100%</span>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi-box glass" style="padding:7px 8px;"><div class="kpi-lbl">T5 เที่ยง</div><div class="kpi-val sm blue num">0.936</div></div>
+            <div class="kpi-box glass" style="padding:7px 8px;"><div class="kpi-lbl">T6 เย็น</div><div class="kpi-val sm green num">0.984</div></div>
+            <div class="kpi-box glass" style="padding:7px 8px;"><div class="kpi-lbl">T7 มืด</div><div class="kpi-val sm amber num">2 / 4</div></div>
+            <div class="kpi-box glass" style="padding:7px 8px;"><div class="kpi-lbl">T8 เช้า</div><div class="kpi-val sm green num">27 / 27</div></div>
+          </div>
+
+          <div class="panel-title" style="margin-top:4px;">
+            <span>ตรวจภาพครบทั้ง 10 เคสที่ผิด (คลิกสลับคลิป)</span>
+          </div>
+
+          <div class="chip-list">
+            <button class="chip-row click" onclick="pickE8('T5')">
+              <span><strong>กลุ่มคนยืนรอคร่อมเส้นบังคนเดินขึ้น</strong> (T5 · 316–321s)</span>
+              <span class="pill pill-red">พลาด 4</span>
+            </button>
+            <button class="chip-row click" onclick="pickE8('T6')">
+              <span><strong>เดินเกาะกลุ่มชิดหลังคนอื่น</strong> (T5 100,580s · T6 52s)</span>
+              <span class="pill pill-red">พลาด 3</span>
+            </button>
+            <button class="chip-row click" onclick="pickE8('T7')">
+              <span><strong>ประตูม้วนปิดครึ่ง มุดออกในที่มืด</strong> (T7 · 242–245s)</span>
+              <span class="pill pill-red">พลาด 2</span>
+            </button>
+            <button class="chip-row click" onclick="pickE8('T5')">
+              <span><strong>ID Switch ใกล้เส้นนับซ้ำ</strong> (T5 · 34s)</span>
+              <span class="pill pill-amber">เกิน 1</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: STATUS & NEXT STEPS ==================== -->
+    <section class="slide glass">
+      <div class="slide-head">
+        <h2 class="slide-title">6. สรุปผล · ตอนนี้อยู่ยังไง · ทำอะไรต่อ</h2>
+        <div class="badge-row">
+          <span class="pill pill-green">พร้อมต่อยอด Production</span>
+          <span class="pill pill-amber">งานด่วนที่สุด: ตรวจเฉลย T5–T8</span>
+        </div>
+      </div>
+
+      <div class="bento-3">
+        <!-- Col 1: Decisions -->
+        <div class="bento-col glass-subtle">
+          <div class="panel-title"><span>สรุปการตัดสินใจ (E6–E8)</span><span class="pill pill-green">ADOPT 2</span></div>
+          <div class="bento-list">
+            <div class="bento-item green">
+              <span class="s-badge green">ADOPT</span>
+              <div><strong>YOLO26s + OC-SORT + เส้นเฉียง</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">F1 0.957 · 55 fps · ใช้โมเดลเดียว</span></div>
+            </div>
+            <div class="bento-item green">
+              <span class="s-badge green">ADOPT</span>
+              <div><strong>กฎวางเส้น 5 ขั้น</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">ชนขอบทึบ + พ้นจุดบัง + ไม่ลึกเข้าโถง</span></div>
+            </div>
+            <div class="bento-item amber">
+              <span class="s-badge amber">HOLD</span>
+              <div><strong>+ตัวจับหัว / HybridSORT</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">30 fps · แพ้เส้นเฉียง (เก็บไว้เฉพาะมุมก้มชัน)</span></div>
+            </div>
+            <div class="bento-item">
+              <span class="s-badge red">✕</span>
+              <div><strong>REJECT ทั้ง 5 แนวทาง</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">เส้นเดียว (FP 17), CLAHE, Auto-line, YOLO26m, 1-track</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 2: Current Status -->
+        <div class="bento-col glass-subtle">
+          <div class="panel-title"><span>ตอนนี้อยู่ยังไง</span><span class="pill pill-neutral">D4 Floor 1</span></div>
+          <div class="bento-list">
+            <div class="bento-item">
+              <span class="s-badge green">✓</span>
+              <div><strong>นับคลิปจริงได้แล้ว (~55 fps)</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);"><code>camera_d4f1.json</code> + <code>tools/real_d4/count.py</code></span></div>
+            </div>
+            <div class="bento-item">
+              <span class="s-badge green">✓</span>
+              <div><strong>แก้บั๊ก & ผ่านเทสต์ครบ</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">แก้บั๊กเรียงมุม <code>quad_of</code> ใน <code>lib.py</code> เรียบร้อย</span></div>
+            </div>
+            <div class="bento-item amber">
+              <span class="s-badge amber">!</span>
+              <div><strong>T1–T8 ยังเป็น Draft GT</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">AI อ่านภาพ รอคนตรวจยืนยัน (Dev 08:08 ตรวจแล้ว)</span></div>
+            </div>
+            <div class="bento-item amber">
+              <span class="s-badge amber">!</span>
+              <div><strong>ยังไม่ต่อเข้า <code>viewer/</code> & ยังไม่ Commit</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">ยืนยันแล้ว 1 กล้อง 2 วัน · รอขยายชั้นอื่น</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 3: Next Actions -->
+        <div class="bento-col glass-subtle">
+          <div class="panel-title"><span>ทำอะไรต่อ</span><span class="pill pill-blue">P0 → P3</span></div>
+          <div class="bento-list">
+            <div class="bento-item">
+              <span class="s-badge blue">P0</span>
+              <div><strong>ตรวจเฉลย <code>review_T5–T8</code> (~15 นาที)</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">ล็อก F1 0.957 เป็น Final Benchmark + Commit</span></div>
+            </div>
+            <div class="bento-item">
+              <span class="s-badge blue">P1</span>
+              <div><strong>ต่อเข้า <code>viewer/</code> & RTSP สด</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">ทดสอบรันจริงหลายกล้องพร้อมกันบน GPU</span></div>
+            </div>
+            <div class="bento-item">
+              <span class="s-badge blue">P2</span>
+              <div><strong>ขยายกฎวางเส้นสู่กล้องชั้น 2–4</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">แยกชัดว่ามุมใดใช้ Person และมุมใดต้องใช้ Head</span></div>
+            </div>
+            <div class="bento-item">
+              <span class="s-badge blue">P3</span>
+              <div><strong>เชื่อม Joint Filter 4 ชั้น</strong><br /><span style="font-size:12.5px;color:var(--ink-secondary);">คุม drift ทั้งอาคาร + ศึกษาเคสคนยืนออคร่อมเส้น</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-banner">
+        <span><strong>ข้อสรุปหลักรอบนี้:</strong> บนกล้องที่มีพื้นโล่งหน้าบันได การวางเส้นให้พ้นจุดบังช่วยให้ระบบเดิม (<strong>55 fps</strong>) แม่นถึง <strong>0.957</strong> โดยไม่ต้องเทรน Head Model ใหม่</span>
+        <span class="pill pill-green">พร้อมตรวจเฉลย & ขึ้นระบบจริง</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Floating Glass Dock -->
+  <nav class="dock-wrap" aria-label="Slide navigation">
+    <button class="dock-nav" id="btnPrev" title="ก่อนหน้า (←)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="dock-pills" id="dockPills"></div>
+    <button class="dock-nav" id="btnNext" title="ถัดไป (→)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </nav>
+
+  <!-- Overview Modal -->
+  <div class="modal" id="overviewModal" role="dialog" aria-modal="true">
+    <div class="overview-box glass-strong">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;">ภาพรวม 7 สไลด์</strong>
+        <button class="icon-btn" id="btnCloseOverview">ปิด (Esc)</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="modal" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="lightbox-box glass-strong">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-foot">
+        <span id="lightboxCap"></span>
+        <button class="icon-btn" onclick="closeLightbox()">ปิด (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
