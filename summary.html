@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สรุปวิธีการ เทคนิค กระบวนการแก้ไข และ PDPA — PresenceDetection D4 Floor 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #eef2f7;
+      --bg-m1: rgba(186, 214, 255, 0.50);
+      --bg-m2: rgba(190, 238, 212, 0.42);
+      --bg-m3: rgba(235, 224, 255, 0.36);
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-subtle: rgba(255, 255, 255, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.90);
+      --glass-outer: rgba(15, 23, 42, 0.08);
+      --shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.03);
+      --ink: #1d1d1f;
+      --ink-2: #4c4c52;
+      --ink-3: #6e6e73;
+      --div: rgba(29, 29, 31, 0.09);
+      --blue: #0071e3;
+      --blue-s: rgba(0, 113, 227, 0.11);
+      --green: #15803d;
+      --green-s: rgba(22, 163, 74, 0.12);
+      --amber: #b45309;
+      --amber-s: rgba(217, 119, 6, 0.13);
+      --font: "IBM Plex Sans Thai", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg-base: #090c12;
+      --bg-m1: rgba(16, 76, 168, 0.30);
+      --bg-m2: rgba(16, 128, 82, 0.22);
+      --bg-m3: rgba(88, 44, 152, 0.20);
+      --glass-bg: rgba(26, 31, 44, 0.74);
+      --glass-subtle: rgba(22, 27, 38, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-outer: rgba(0, 0, 0, 0.36);
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.42);
+      --ink: #f5f5f7;
+      --ink-2: #c4c4cc;
+      --ink-3: #8e8e98;
+      --div: rgba(255, 255, 255, 0.10);
+      --blue: #3898ff;
+      --blue-s: rgba(56, 152, 255, 0.18);
+      --green: #34d399;
+      --green-s: rgba(48, 209, 88, 0.18);
+      --amber: #fbbf24;
+      --amber-s: rgba(251, 191, 36, 0.17);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 68% 58% at 14% 8%, var(--bg-m1), transparent 62%),
+        radial-gradient(ellipse 60% 54% at 86% 18%, var(--bg-m2), transparent 60%),
+        radial-gradient(ellipse 58% 55% at 52% 92%, var(--bg-m3), transparent 64%),
+        var(--bg-base);
+      background-attachment: fixed;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      max-width: 1040px;
+      margin: 12px auto 0;
+      padding: 8px 14px 8px 18px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow), 0 0 0 0.5px var(--glass-outer);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), #16a34a); }
+    .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid var(--div); background: var(--glass-subtle);
+      color: var(--ink); font-family: var(--font); font-size: 12.5px; font-weight: 500;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--blue); background: var(--blue-s); }
+    .btn.primary { background: var(--blue); border-color: transparent; color: #fff; font-weight: 600; }
+    .btn.primary:hover { filter: brightness(1.08); }
+
+    .container {
+      max-width: 1040px;
+      margin: 20px auto 56px;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow), 0 0 0 0.5px var(--glass-outer);
+      border-radius: 22px;
+      padding: 26px 30px;
+    }
+    h1 { margin: 8px 0 6px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -0.025em; line-height: 1.22; }
+    h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: -0.018em; display: flex; align-items: center; gap: 10px; }
+    h3 { margin: 18px 0 8px; font-size: 15.5px; color: var(--blue); }
+    p { margin: 0 0 10px; color: var(--ink-2); }
+    ul, ol { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); }
+    li { margin-bottom: 6px; }
+    li strong { color: var(--ink); }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--blue-s);
+      color: var(--ink);
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .pill-blue { background: var(--blue-s); color: var(--blue); }
+    .pill-green { background: var(--green-s); color: var(--green); }
+    .pill-amber { background: var(--amber-s); color: var(--amber); }
+
+    .fig-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    figure {
+      margin: 12px 0;
+      padding: 10px;
+      border-radius: 15px;
+      background: var(--glass-subtle);
+      border: 1px solid var(--div);
+    }
+    .fig-grid figure { margin: 0; }
+    figure img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+      cursor: zoom-in;
+      background: #0b0d12;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      text-align: center;
+    }
+
+    .tbl-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--div);
+      background: var(--glass-subtle);
+      margin: 8px 0 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--div); text-align: left; vertical-align: top; }
+    th { font-weight: 600; color: var(--ink); background: var(--glass-subtle); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .st-done { color: var(--green); font-weight: 700; white-space: nowrap; }
+    .st-plan { color: var(--amber); font-weight: 700; white-space: nowrap; }
+
+    .note {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border-left: 3.5px solid var(--amber);
+      background: var(--amber-s);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(10, 12, 18, 0.62); backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: min(1160px, 94vw); max-height: 90vh;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .lightbox-inner img { max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 10px; }
+    .lightbox-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; gap: 12px; }
+
+    @media (max-width: 760px) {
+      .fig-grid { grid-template-columns: 1fr; }
+      .card { padding: 20px 18px; }
+      .topbar { margin: 8px 10px 0; }
+    }
+    @media print {
+      body { background: #fff; color: #000; }
+      .topbar, .lightbox { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>PresenceDetection · สรุปวิธีการ เทคนิค &amp; PDPA</span>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="index.html">← เปิดสไลด์ + คลิปทดลอง</a>
+      <button class="btn" onclick="window.print()">พิมพ์ / PDF</button>
+      <button class="btn" id="btnTheme">Dark</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="card">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="pill pill-blue">อาคาร D4 ชั้น 1 · Hikvision DS-2CD1047G2-LUF</span>
+        <span class="pill pill-green">YOLO26s + OC-SORT + 2-Zone Gate (~55 fps)</span>
+        <span class="pill pill-amber">อัปเดต 2026-12-19</span>
+      </div>
+      <h1>สรุปวิธีการ เทคนิคที่ใช้ กระบวนการแก้ไข และหลักการ PDPA</h1>
+      <p style="margin-bottom:0;">เอกสารสรุปกระชับสำหรับอาจารย์ — เริ่มจากคลิปจริง D4 ชั้น 1 ครอบคลุมโมเดล, การ Track ตัวและหัว, ความละเอียด/FPS, การแก้ปัญหาเส้นนับติดกำแพง, รายการเทคนิคจาก Checklist (<code>TECH-LIST.md</code>) พร้อมภาพประกอบจริง และหลักการจัดการ PDPA</p>
+    </section>
+
+    <!-- Section 1 & 2 -->
+    <section class="card">
+      <h2>1. ข้อมูลคลิปจริง &amp; โมเดลที่เลือกใช้</h2>
+      <ul>
+        <li><strong>ข้อมูลที่ใช้:</strong> คลิปจริงจากกล้องวงจรปิดอาคาร <strong>D4 ชั้น 1</strong> รุ่น <code>Hikvision DS-2CD1047G2-LUF</code></li>
+        <li><strong>โมเดลหลักที่เลือกใช้:</strong> <strong><code>YOLO26s</code> (Person, <code>imgsz 864</code>)</strong> — น้ำหนักเบา แม่นยำ ไม่ต้องใช้ขั้น NMS (<code>NMS-free head</code> ลดปัญหากรอบซ้อนตอนคนเดินชิดกัน) และมี <code>STAL</code> ช่วยจับวัตถุขนาดเล็กได้ดี</li>
+        <li><strong>โมเดลที่นำมาทดลองเปรียบเทียบ:</strong> <strong><code>YOLO26m</code></strong> (ครอปเฉพาะบันได 960px — กิน GPU เพิ่มโดยไม่ได้ความแม่นเหนือกว่า จึงตัดออก) และ <strong><code>YOLO26s Head</code></strong> (Fine-tune ตรวจจับศีรษะด้วย <code>CrowdHuman / SCUT-HEAD / RPEE-Heads / VSCrowd</code> เพื่อแก้ปัญหาคนบังลำตัวกัน)</li>
+      </ul>
+
+      <h2 style="margin-top:22px;">2. การ Track ทั้งตัวและหัว + กลไกการนับคนเมื่อถึงเส้น</h2>
+      <ul>
+        <li><strong>Tracking:</strong> ทดลองติดตามทั้ง <strong>ลำตัว (Person)</strong> และ <strong>ศีรษะ (Head)</strong> ด้วย Motion-based Tracker (<code>OC-SORT</code> และ <code>HybridSORT</code>) ที่ใช้เฉพาะตำแหน่งและการเคลื่อนที่ (<code>Kalman filter + IoU matching</code>) ไม่พึ่งสีเสื้อผ้า (เหมาะกับนักศึกษาที่ใส่ชุดขาว-ดำเหมือนกัน)</li>
+        <li><strong>การนับคนเมื่อข้ามเส้น (2-Zone Hysteresis Gate):</strong> แบ่งพื้นที่รอบเส้นเป็น <strong>โซน A → โซนกลาง → โซน B</strong> ระบบจะนับ 1 ครั้งก็ต่อเมื่อ Track เดินข้ามครบทั้งสองฝั่งและระบุทิศขึ้น/ลงชัดเจน ป้องกันการนับเบิ้ลเวลาคนยืนชะงักหรือเดินย้อนกลับ</li>
+        <li><strong>ข้อสรุปจากการเทียบ:</strong> แม้จะลองรวมเหตุการณ์จากทั้งจุดเท้าและจุดหัว (เส้นยกขึ้น 355 px) แต่เมื่อย้ายเส้นให้พ้นจุดบังแล้ว การใช้ <strong>Person (<code>YOLO26s</code>) + <code>OC-SORT</code> + 2-Zone Gate</strong> เพียงชุดเดียวทำงานได้แม่นกว่า เบากว่า และนับเกินน้อยกว่า</li>
+      </ul>
+
+      <figure>
+        <img src="real_d4/analysis/overlay_sample_T1.jpg" alt="ตัวอย่างการตรวจจับทั้งตัวและหัว (E7 Overlay T1)" onclick="openZoom(this)" />
+        <figcaption>ภาพจริงจากการทดลอง E7 (<code>overlay_sample_T1.jpg</code>): กรอบเขียว = คน (P) พร้อมจุดเท้าสีแดง, กรอบเหลือง = หัว (H), เส้นแดง = เส้นนับตีนบันได, เส้นส้ม = เส้นนับระดับศีรษะ</figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 3 & 4 -->
+    <section class="card">
+      <h2>3. ความละเอียดวิดีโอ &amp; ความเร็วประมวลผล (55 fps vs Real-time 15 fps)</h2>
+      <ul>
+        <li><strong>ความละเอียด &amp; อัตราเฟรมของกล้อง:</strong> คลิปจริงที่ทดสอบ (Main stream) <strong><code>2560×1440 @ 20 fps</code></strong> (ย่อแบบ <code>Letterbox</code> ที่ <code>864 px</code>) · สเปกใช้งานจริงหลายกล้อง (Sub stream) <strong><code>1280×720 @ 15 fps</code></strong> (ผลทดสอบ E4 ยืนยันว่า 15 fps รักษาความแม่นยำได้ใกล้เคียงเต็มเฟรม และไม่ควรต่ำกว่า 10 fps)</li>
+        <li><strong>ความเร็วประมวลผลจริง (GPU Throughput):</strong> <code>YOLO26s + OC-SORT</code> (โมเดลเดียว) บน RTX 4060 Laptop (8 GB) ได้ <strong>~42–58 fps (เฉลี่ย ~55 fps)</strong> เร็วกว่าอัตราเฟรมกล้องจริง (20 fps) และสเปก Real-time (15 fps) มากกว่า <strong>2.5–3.5 เท่า</strong> (หากเพิ่ม Head Model ความเร็วลดเหลือ ~30 fps)</li>
+      </ul>
+
+      <h2 style="margin-top:22px;">4. การปรับปรุงเส้นนับ (แก้ปัญหาอะไร)</h2>
+      <ul>
+        <li><strong>ปัญหาของเส้นเดิม:</strong> เส้นตีนบันไดเดิมอยู่ชิดกับ <strong>ขอบกำแพงสีเขียว</strong> พอดี ทำให้กล้องมองไม่เห็นคนที่เดินชิดกำแพง — ขาลง Track เพิ่งเกิดหลังผ่านเส้นไปแล้ว ขาขึ้น Track หายหลังกำแพงก่อนถึงเส้น ระบบเห็นคนเพียงฝั่งเดียวจึงนับไม่ได้ (ต้นเหตุ <strong>70%</strong> ของจุดพลาด)</li>
+        <li><strong>การปรับปรุง:</strong> ย้ายมาวางเป็น <strong>เส้นเฉียงบนพื้นโล่ง</strong> (ราวบันไดชนขาโต๊ะ พิกัด <code>(739,871)–(1021,361)</code>) ให้พ้นมุมอับของกำแพงและยึดปลายทั้งสองชนสิ่งกีดขวางทึบกันคนเดินอ้อม ทำให้กล้องเห็นคนเต็มตัวต่อเนื่องทั้งก่อนและหลังข้ามเส้น</li>
+      </ul>
+
+      <div class="fig-grid">
+        <figure>
+          <img src="real_d4/analysis/miss_00.jpg" alt="เสาเขียวบังเท้าตรงเส้นตีนบันได" onclick="openZoom(this)" />
+          <figcaption>จุดพลาดจากเสา/กำแพงบังตรงเส้นเดิม (<code>miss_00.jpg</code>)</figcaption>
+        </figure>
+        <figure>
+          <img src="real_d4/analysis/T4_miss_00.jpg" alt="ช่วงเย็นมืดตรงเส้นเดิม" onclick="openZoom(this)" />
+          <figcaption>จุดพลาดช่วงเย็นมืดตรงเส้นเดิม (<code>T4_miss_00.jpg</code>)</figcaption>
+        </figure>
+        <figure>
+          <img src="real_d4/analysis/userline.jpg" alt="เทียบเส้นเดิมกับเส้นเฉียงพื้นโล่ง" onclick="openZoom(this)" />
+          <figcaption>เทียบเส้นเดิม (ติดกำแพง) vs เส้นเฉียงพื้นโล่ง (<code>userline.jpg</code>)</figcaption>
+        </figure>
+        <figure>
+          <img src="real_d4/analysis/placement.jpg" alt="แผนที่ 72 ตำแหน่งเส้นและเส้นทางเดิน" onclick="openZoom(this)" />
+          <figcaption>แผนที่เส้นทางเดินและกวาด 72 ตำแหน่งเส้น (<code>placement.jpg</code>)</figcaption>
+        </figure>
+      </div>
+
+      <figure>
+        <img src="real_d4/analysis/review_full_check.jpg" alt="มุมกล้องเต็มจอ 1280x720 กับเส้นเฉียงใหม่" onclick="openZoom(this)" />
+        <figcaption>มุมกล้องเต็มจอ 1280×720 (<code>review_full_check.jpg</code>): ปลายเส้นชนราวบันไดและขาโต๊ะ คนเดินอ้อมไม่ได้และเห็นเต็มตัวทั้งสองฝั่ง</figcaption>
+      </figure>
+
+      <h3>หลักการวางเส้น 5 ขั้นสำหรับกล้องตัวอื่น</h3>
+      <ol>
+        <li>อัดคลิปจริง 10–20 นาที แล้วดูเส้นทางเดินกับจุดที่ Track เกิด/ขาด</li>
+        <li>ยึดปลายเส้นทั้งสองชนสิ่งกีดขวางทึบ (ผนัง, โต๊ะ, ราว) กันคนเดินอ้อม</li>
+        <li>ขยับเส้นให้พ้นมุมอับ/จุดบังจนกล้องเห็นคนเต็มตัวทั้งสองฝั่ง</li>
+        <li>หยุดทันทีที่พ้นจุดบัง อย่ายื่นเข้ากลางโถงเพื่อไม่ให้นับคนเดินผ่านเฉยๆ</li>
+        <li>ตรวจนับมือสั้นๆ 5–10 นาที และลองขยับปลายเส้นเล็กน้อยเพื่อยืนยันความเสถียร</li>
+      </ol>
+    </section>
+
+    <!-- Section 5: TECH-LIST -->
+    <section class="card">
+      <h2>5. รายการเทคนิคใน Checklist (<code>TECH-LIST.md</code>)</h2>
+      <p><span class="st-done">✓ ทำ/ทดลองแล้ว</span> &nbsp;·&nbsp; <span class="st-plan">◔ แผนระบบจริง (TECH-STACK)</span></p>
+
+      <h3>5.1 กล้องและรับภาพ (§1)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>สถานะ</th><th>เทคนิค / เครื่องมือ</th><th>ใช้ในส่วนไหน</th><th>ใช้ทำอะไร &amp; หลักการย่อ</th></tr></thead>
+        <tbody>
+          <tr><td class="st-done">✓</td><td><strong>H.264 / H.265</strong></td><td>รับไฟล์/สตรีมวิดีโอ</td><td>มาตรฐานบีบอัดวิดีโอจากกล้องวงจรปิด (กล้อง D4 ส่ง H.265/HEVC; คลิปแสดงผลใช้ H.264)</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>PyAV + NVDEC</strong></td><td>Video Acquisition (<code>viewer/worker.py</code>)</td><td>ห่อ FFmpeg ถอดรหัสวิดีโอบนการ์ดจอโดยตรง ทำให้ CPU ว่างและรองรับหลายกล้อง</td></tr>
+          <tr><td class="st-plan">◔</td><td><strong>Hikvision / RTSP / Sub-Main Stream</strong></td><td>Production Camera Pipeline</td><td>Sub-stream 720p@15fps สำหรับนับคน, Main-stream 1440p@20fps เฉพาะจุด FR</td></tr>
+          <tr><td class="st-plan">◔</td><td><strong>ISAPI / DLPack / MediaMTX</strong></td><td>Production &amp; Testing</td><td>แจ้งเตือนกล้องถูกบัง (ISAPI), ส่งเฟรมบน GPU ตรงสู่ PyTorch (DLPack), จำลอง RTSP (MediaMTX)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>5.2 ตรวจจับบุคคลและศีรษะ — Detection (§2)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>สถานะ</th><th>เทคนิค / เครื่องมือ</th><th>ใช้ในส่วนไหน</th><th>ใช้ทำอะไร &amp; หลักการย่อ</th></tr></thead>
+        <tbody>
+          <tr><td class="st-done">✓</td><td><strong>YOLO26s (NMS-free, STAL)</strong></td><td>ตัวตรวจจับหลัก (<code>Ultralytics + PyTorch</code>)</td><td>หาคนทั้งตัว (COCO person) โดยไม่ต้องใช้ NMS และมี STAL ช่วยวัตถุขนาดเล็ก</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>Letterbox</strong></td><td>Pre-processing ก่อนเข้าโมเดล</td><td>ย่อภาพเข้าขนาด <code>864 px</code> โดยเติมขอบแทนการบีบภาพ ไม่ให้สัดส่วนคนเพี้ยน</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>YOLO26s Head (Fine-tune)</strong></td><td>แขนทดลองบันไดมุมก้ม (<code>notebooks/</code>)</td><td>เทรนใหม่บน Colab (<code>AdamW</code>, <code>960 px</code>) ด้วย <code>CrowdHuman/SCUT-HEAD/RPEE-Heads/VSCrowd</code></td></tr>
+          <tr><td class="st-plan">◔</td><td><strong>TensorRT FP16 + Dynamic Batching</strong></td><td>Production GPU Inference</td><td>แปลงโมเดลเป็น FP16 และรวมเฟรมหลายกล้องรันพร้อมกันรอบเดียวเพื่อเพิ่ม Throughput</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>5.3 ติดตามบุคคล — Tracking (§3)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>สถานะ</th><th>เทคนิค / เครื่องมือ</th><th>ใช้ในส่วนไหน</th><th>ใช้ทำอะไร &amp; หลักการย่อ</th></tr></thead>
+        <tbody>
+          <tr><td class="st-done">✓</td><td><strong>OC-SORT (BoxMOT)</strong></td><td>Tracker หลัก (<code>viewer/trackers.py</code>)</td><td>Tracking-by-detection ใช้ <code>Kalman filter + IoU matching</code> กู้ Track หลังถูกบัง ไม่ใช้สีเสื้อผ้า (ปิด Re-ID)</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>ByteTrack / BoT-SORT / Hybrid-SORT</strong></td><td>คู่เทียบใน Ablation (<code>E7</code>, <code>Phase 2</code>)</td><td>เทียบประสิทธิภาพการรักษา ID ข้ามเฟรมภายใต้เงื่อนไขปิด Re-ID</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>PTR-Count Stitching &amp; Head Linking</strong></td><td>ทดลองต่อ Track ที่ขาด (<code>stitch.py</code>, <code>fuse.py</code>)</td><td>ต่อชิ้น Track ที่ขาดใกล้เส้นนับและใช้ตำแหน่งหัวช่วยเชื่อมกรอบตัวที่หายชั่วคราว</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>5.4 นับคนข้ามจุด — Counting (§4)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>สถานะ</th><th>เทคนิค / เครื่องมือ</th><th>ใช้ในส่วนไหน</th><th>ใช้ทำอะไร &amp; หลักการย่อ</th></tr></thead>
+        <tbody>
+          <tr><td class="st-done">✓</td><td><strong>2-Zone Hysteresis Gate (<code>ours/ours_h/ours_edge</code>)</strong></td><td>กฎนับหลัก (<code>viewer/rules.py</code>)</td><td>แบ่งโซน A / กลาง (<code>mid_frac</code>) / B พร้อม <strong>Confirm frames, Cooldown 3s, Loiter lock 10s, Mid-birth</strong> และจุดอ้างอิง (<code>point_frac</code>)</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>กฎคู่เทียบ (<code>line/Pouw/Song/GateTrace/Supervision</code>)</strong></td><td>Benchmark (<code>E6–E8</code>)</td><td>เทียบข้อดี-ข้อเสียกับกฎเส้นเดียวและกฎงานวิจัยอื่น</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>Debias (<code>p_miss / p_dup</code>)</strong></td><td>ชดเชยความคลาดสะสม (<code>debiaseval.py</code>)</td><td>แก้ยอดนับที่เอียงขาด/เกินด้วยสูตร <code>û = u_obs / (1 − p_miss + p_dup)</code> แยกตามทิศ</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>Greedy Event Matching &amp; Grid Calibration</strong></td><td>จูนและประเมินผล (<code>eventeval.py</code>)</td><td>จับคู่เหตุการณ์ทิศเดียวกันใน ±1–3s, Train/Test split ตามเวลา และใช้ <strong>Track cache</strong> รันซ้ำเร็ว</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>5.5 รวมยอดทั้งตึก, จำหน้าอาจารย์, ระบบและการวัดผล (§5–§9)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>สถานะ</th><th>เทคนิค / เครื่องมือ</th><th>ใช้ในส่วนไหน</th><th>ใช้ทำอะไร &amp; หลักการย่อ</th></tr></thead>
+        <tbody>
+          <tr><td class="st-plan">◔</td><td><strong>Joint Filter 4 ชั้น (State-Space Model)</strong></td><td>ประมาณยอดรายชั้นทั้งอาคาร (§5)</td><td>ผูกยอด 4 ชั้นผ่านการไหลบันได/ประตู + noise ผลรวมศูนย์แทนลิฟต์ + <code>AR(1)</code> + <code>NIS/χ²</code> + <code>QP Smoother</code> แก้ย้อนหลังทุกคืน</td></tr>
+          <tr><td class="st-plan">◔</td><td><strong>SCRFD → PnP → CR-FIQA → AdaFace → FaceCloak</strong></td><td>สาย FR อาจารย์ 2 จุด (§6)</td><td>หาหน้า → ตัดหน้าหัน &gt;20°/เบลอ → สร้างเวกเตอร์ → ปกป้องด้วย <code>FaceCloak</code> → โหวต 3/5 เฟรม + <code>Rate limiting</code></td></tr>
+          <tr><td class="st-done">✓</td><td><strong>FastAPI + WebSocket + HTML Canvas + Origin Check</strong></td><td>ระบบ Viewer ทดลอง (<code>viewer/</code>)</td><td>แสดงวิดีโอ กรอบ เส้นนับ และกราฟสดผ่านเบราว์เซอร์ พร้อมตรวจ Origin</td></tr>
+          <tr><td class="st-done">✓</td><td><strong>Event F1, Ablation, Paired Bootstrap, pytest/TDD</strong></td><td>วัดผลและควบคุมคุณภาพ (§9)</td><td>วัดความแม่นระดับเหตุการณ์, 95% CI (Paired Block Bootstrap 10s) และเทสต์คุมโค้ด</td></tr>
+          <tr><td class="st-plan">◔</td><td><strong>Rust (Axum) + gRPC + Next.js + SSO/RBAC + TimescaleDB</strong></td><td>ระบบ Production 24/7 (§7–§8)</td><td>แยก Vision (Python) กับ Service (Rust), ล็อกอิน SSO, เก็บเฉพาะตัวเลข และรันด้วย Docker/NTP/Watchdog</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- Section 6: Concise PDPA -->
+    <section class="card">
+      <h2>6. การจัดการ PDPA</h2>
+      <ul>
+        <li><strong>นับคน (งานหลัก):</strong> ไม่ระบุตัวตน ระบบเก็บเฉพาะตัวเลขยอดนับและเวลา ไม่เก็บภาพคน และไม่ทำ Re-ID ข้ามกล้อง</li>
+        <li><strong>จดจำอาจารย์ (ส่วนเสริม · 2 จุด):</strong> ทำเฉพาะอาจารย์ที่ยินยอมเป็นลายลักษณ์อักษร (ถอนได้ตลอด), เปิดเฉพาะประตูหลักตอนปิดและหน้าห้องพักอาจารย์ในเวลาทำการ, เก็บเฉพาะ Template ที่ปกป้องแล้ว (<code>FaceCloak</code> เข้ารหัส ลบภาพต้นฉบับ), หน้าที่ไม่ตรงทิ้งทันทีใน RAM ไม่เขียนลง Disk/Log, จำกัดอัตราการเทียบ (<code>Rate limiting</code>) + แยก VLAN กล้อง, ดูสถานะได้เฉพาะผู้ล็อกอิน SSO ที่มีสิทธิ์ (เสนอเก็บ event 30 วัน รอ DPO ยืนยัน)</li>
+        <li><strong>ข้อยกเว้นเพื่อการวิจัย:</strong> คลิป GT, เฟรม fine-tune และคลิป replay ต้องเข้ารหัส อยู่ใต้ protocol ที่ EC อนุมัติ และลบทิ้งหลังสอบจบ</li>
+        <li><strong>สิ่งที่ยังต้องทำก่อนใช้จริง:</strong> <code>[ ] DPIA</code> · <code>[ ] ยื่น EC/IRB</code> · <code>[ ] ให้ DPO ยืนยันฐานกฎหมาย (ม.26(5)(ง) และผู้เดินผ่านจุด FR)</code> · <code>[ ] ป้ายแจ้ง ม.23</code> · <code>[ ] RBAC &amp; Retention</code></li>
+        <li><strong>แผนสำรอง:</strong> ต้องได้ EC approval ก่อนเก็บข้อมูลจริง — หากส่วนใบหน้าไม่ผ่าน <strong>ส่วนนับคนยังเดินต่อได้</strong> และย้าย FR ไปทดลองแบบ offline แทน</li>
+      </ul>
+
+      <h3>กฎหมายและแหล่งอ้างอิงหลัก</h3>
+      <ul>
+        <li><strong>พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562</strong> (<a href="https://www.pdpc.or.th/" target="_blank" rel="noopener">สคส. / PDPC</a>): <strong>ม.23</strong> (ป้ายแจ้งวัตถุประสงค์), <strong>ม.24(1)/(5)</strong> (ฐานวิจัย/ประโยชน์อันชอบธรรม — ส่วนนับคน), <strong>ม.26</strong> (ข้อมูลใบหน้าเป็นข้อมูลอ่อนไหว ต้องขอ Consent) และ <strong>ม.26(5)(ง)</strong> (ข้อยกเว้นวิจัย), <strong>ม.37(1)</strong> (ความมั่นคงปลอดภัย)</li>
+        <li><strong>ประกาศและแนวปฏิบัติ สคส.:</strong> <a href="https://www.pdpc.or.th/2557/" target="_blank" rel="noopener">ประกาศมาตรการวิจัย ม.24(1)/ม.26(5)(ง) พ.ศ. 2566</a> (ต้องผ่าน EC ก่อนเริ่ม), <a href="https://www.pdpc.or.th/2971/" target="_blank" rel="noopener">ประกาศความมั่นคงปลอดภัย พ.ศ. 2565</a>, <a href="https://www.pdpc.or.th/1365/" target="_blank" rel="noopener">แนวปฏิบัติการแจ้ง/ขอความยินยอม</a></li>
+        <li><strong>งานวิจัยด้าน Biometric Privacy:</strong> <code>FaceCloak</code> (<a href="https://arxiv.org/abs/2504.06131" target="_blank" rel="noopener">IEEE FG 2025</a>) · <code>Rahimi et al.</code> (<a href="https://arxiv.org/abs/2601.17620" target="_blank" rel="noopener">IJCB 2025</a> — ที่มาของ Rate Limiting) · <code>HyDia</code> (<a href="https://petsymposium.org/popets/2025/popets-2025-0146.pdf" target="_blank" rel="noopener">PoPETs 2025</a> — แขนเทียบ offline) · <code>ISO/IEC 29794-1:2024</code></li>
+      </ul>
+
+      <div class="note">
+        <strong>หมายเหตุ:</strong> สรุปตามเอกสารโครงการ (<code>About-Project.md</code>, <code>TECH-STACK.md</code>, <code>REFERENCES.md</code>, <code>audit_face_pdpa.md</code>) เท่านั้น ยังไม่ได้ตรวจว่าโค้ดทำตามครบทุกข้อ และไม่ใช่คำปรึกษากฎหมาย
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeZoom()">
+    <div class="lightbox-inner">
+      <img id="zoomImg" src="" alt="" />
+      <div class="lightbox-foot">
+        <span id="zoomCap"></span>
+        <button class="btn" onclick="closeZoom()">ปิด (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const btnTheme = document.getElementById("btnTheme");
+    btnTheme.addEventListener("click", () => {
+      const html = document.documentElement;
+      const dark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", dark ? "light" : "dark");
+      btnTheme.textContent = dark ? "Dark" : "Light";
+    });
+    function openZoom(img) {
+      document.getElementById("zoomImg").src = img.src;
+      document.getElementById("zoomCap").textContent = img.alt;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeZoom() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeZoom(); });
+  </script>
+</body>
+</html>
